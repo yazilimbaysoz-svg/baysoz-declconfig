@@ -1,0 +1,74 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "baysoz-declconfig"
+version = "1.0.0"
+description = "Offline OpenTelemetry declarative-configuration conformance and security oracle with deterministic text, JSON and SARIF 2.1.0 CI gates - Baysöz Labs <baysozlabs@proton.me>"
+readme = "README.md"
+requires-python = ">=3.13"
+license = { text = "MIT" }
+authors = [
+  { name = "Baysöz Labs", email = "baysozlabs@proton.me" },
+]
+maintainers = [
+  { name = "Baysöz Labs", email = "baysozlabs@proton.me" },
+]
+keywords = [
+  "opentelemetry",
+  "observability",
+  "declarative-configuration",
+  "conformance",
+  "sarif",
+  "security",
+  "cli",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: System Administrators",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: System :: Monitoring",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+  "PyYAML>=6.0.2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+]
+
+[project.scripts]
+baysoz-declconfig = "baysoz_declconfig.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/yazilimbaysoz-svg/baysoz-declconfig"
+Repository = "https://github.com/yazilimbaysoz-svg/baysoz-declconfig"
+Issues = "https://github.com/yazilimbaysoz-svg/baysoz-declconfig/issues"
+"Baysöz Labs" = "mailto:baysozlabs@proton.me"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/baysoz_declconfig"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "S", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]

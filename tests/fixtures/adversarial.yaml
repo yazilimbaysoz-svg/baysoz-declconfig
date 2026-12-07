@@ -1,0 +1,72 @@
+# Baysöz Labs <baysozlabs@proton.me>
+file_format: "1.2"
+disabled: "no"
+log_level: verbose
+unknown_top_level: true
+resource:
+  attributes:
+    - name: service.name
+      value: 42
+      type: string
+    - name: service.name
+      value: duplicate
+    - name: " padded"
+      value: x
+  attribute_filter:
+    included:
+      - http.route
+    excluded:
+      - http.route
+propagator:
+  composite: []
+  composite_list: tracecontext
+tracer_provider:
+  mystery: 1
+  processors:
+    - batch:
+        max_queue_size: 10
+        max_export_batch_size: 100
+        exporter:
+          otlp_http:
+            endpoint: http://collector.example.com:4318/v1/traces
+            encoding: xml
+            compression: snappy
+            headers:
+              - name: authorization
+                value: "Bearer abcdef123456"
+              - name: x-empty
+                value: ""
+    - simple:
+        exporter:
+          otlp_grpc:
+            endpoint: https://user:pass@example.com:4317
+            tls:
+              insecure: true
+              ca_file: /etc/ssl/ca.pem
+  sampler:
+    parent_based:
+      root:
+        trace_id_ratio_based:
+          ratio: 2.5
+    always_on:
+meter_provider:
+  exemplar_filter: sometimes
+  readers:
+    - periodic:
+        interval: 100
+        timeout: 100
+        exporter:
+          console: {}
+  views:
+    - selector: {}
+      stream:
+        aggregation:
+          sum: {}
+          last_value: {}
+        attribute_keys:
+          included: [http.route, http.route]
+          excluded: [http.route]
+    - stream: {}
+logger_provider:
+  processors:
+    - simple: {}

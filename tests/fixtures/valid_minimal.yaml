@@ -1,0 +1,66 @@
+# Baysöz Labs <baysozlabs@proton.me>
+file_format: "1.2"
+disabled: false
+log_level: info
+resource:
+  attributes:
+    - name: service.name
+      value: checkout
+      type: string
+    - name: service.version
+      value: "1.4.2"
+      type: string
+  attribute_filter:
+    excluded:
+      - process.command_args
+propagator:
+  composite:
+    - tracecontext:
+    - baggage:
+tracer_provider:
+  limits:
+    attribute_count_limit: 128
+    attribute_value_depth_limit: 4
+  sampler:
+    parent_based:
+      root:
+        trace_id_ratio_based:
+          ratio: 0.1
+      remote_parent_not_sampled:
+        always_off:
+  processors:
+    - batch:
+        schedule_delay: 5000
+        export_timeout: 3000
+        max_queue_size: 2048
+        max_export_batch_size: 512
+        exporter:
+          otlp_http:
+            endpoint: http://localhost:4318/v1/traces
+            encoding: protobuf
+            compression: gzip
+            headers:
+              - name: x-tenant-id
+                value: ${OTEL_TENANT}
+meter_provider:
+  exemplar_filter: trace_based
+  readers:
+    - periodic:
+        interval: 60000
+        timeout: 5000
+        max_export_batch_size: 256
+        exporter:
+          otlp_http:
+            endpoint: http://localhost:4318/v1/metrics
+  views:
+    - selector:
+        instrument_type: histogram
+      stream:
+        name: latency
+        aggregation:
+          explicit_bucket_histogram:
+            boundaries: [5, 10, 25, 50, 100]
+        attribute_keys:
+          included:
+            - http.method
+            - http.route

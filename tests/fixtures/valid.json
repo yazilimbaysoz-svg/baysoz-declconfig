@@ -1,0 +1,24 @@
+{
+  "file_format": "1.2",
+  "log_level": "info",
+  "propagator": {
+    "composite": [
+      {"tracecontext": null},
+      {"baggage": null}
+    ]
+  },
+  "tracer_provider": {
+    "processors": [
+      {
+        "simple": {
+          "exporter": {
+            "otlp_http": {
+              "endpoint": "https://collector.example.com:4318/v1/traces",
+              "encoding": "protobuf"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
